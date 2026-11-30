@@ -17,6 +17,8 @@ La API expone operaciones para artículos, categorías y órdenes.
 | `GET` | `/api/articulos/{id}` | Devuelve el artículo con ese ID. |
 | `GET` | `/api/articulos/buscar?nombre={texto}` | Busca el primer artículo cuyo nombre contiene el texto, sin distinguir mayúsculas. |
 | `GET` | `/api/articulos/categoria/{categoriaId}` | Devuelve los artículos de una categoría. |
+| `GET` | `/api/articulos/ordenados?orden={asc\|desc}` | Devuelve los artículos ordenados por precio. |
+| `GET` | `/api/articulos/rango?min={precio}&max={precio}` | Devuelve los artículos dentro de un rango de precios. |
 | `POST` | `/api/articulos` | Guarda un artículo. |
 | `PUT` | `/api/articulos/{id}` | Actualiza el artículo usando el ID de la ruta. |
 | `DELETE` | `/api/articulos/{id}` | Elimina el artículo. |
@@ -38,6 +40,8 @@ Ejemplo: `GET http://localhost:8080/api/articulos/1`
 
 - `GET /api/articulos/buscar?nombre=teclado` devuelve el primer artículo cuyo nombre contiene el texto, sin distinguir mayúsculas; devuelve `404 Not Found` si no encuentra coincidencias.
 - `GET /api/articulos/categoria/2` devuelve la lista de artículos de la categoría indicada. La lista estará vacía si no hay coincidencias.
+- `GET /api/articulos/ordenados?orden=desc` devuelve la lista de artículos ordenada por precio de mayor a menor; con `orden=asc` o sin el parámetro, de menor a mayor.
+- `GET /api/articulos/rango?min=10&max=50` devuelve los artículos cuyo precio está entre `min` y `max`, ambos inclusive. Los límites son opcionales: se puede consultar solo con `min`, solo con `max` o sin parámetros. Si `min` es mayor que `max`, devuelve `400 Bad Request`.
 
 ### `POST /api/articulos`
 
