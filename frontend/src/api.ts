@@ -69,6 +69,13 @@ export const api = {
   getArticulo: (id: number) => request<Articulo>(`/api/articulos/${id}`),
   buscarArticulo: (nombre: string) => request<Articulo>(`/api/articulos/buscar?nombre=${encodeURIComponent(nombre)}`),
   getArticulosPorCategoria: (id: number) => request<Articulo[]>(`/api/articulos/categoria/${id}`),
+  getArticulosPorRangoPrecios: (min?: number, max?: number) => {
+    const params = new URLSearchParams()
+    if (min !== undefined) params.set('min', String(min))
+    if (max !== undefined) params.set('max', String(max))
+    const query = params.toString()
+    return request<Articulo[]>(`/api/articulos/rango${query ? `?${query}` : ''}`)
+  },
   crearArticulo: (data: Omit<Articulo, 'id'>) => request<Articulo>('/api/articulos', json('POST', data)),
   actualizarArticulo: (id: number, data: Omit<Articulo, 'id'>) => request<Articulo>(`/api/articulos/${id}`, json('PUT', data)),
   eliminarArticulo: (id: number) => request<void>(`/api/articulos/${id}`, json('DELETE')),
@@ -90,5 +97,6 @@ export const api = {
 
 export function errorMessage(error: unknown) {
   if (error instanceof Error) return error.message
+  if (typeof error === 'string' && error) return error
   return 'Ocurrió un error inesperado.'
 }

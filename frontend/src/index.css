@@ -117,6 +117,8 @@ h1, h2, h3, p { margin-top: 0; }
 .search-field input::placeholder { color: #a6afa9; }
 .select-wrap { width: 170px; }
 .select-wrap select { appearance: none; }
+.search-field.price-range { width: 108px; }
+.price-range-separator { color: #a6afa9; font-size: 9px; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 thead { background: #fafbf9; }

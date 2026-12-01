@@ -6,7 +6,7 @@ const items: { id: Section; label: string; icon: typeof Package }[] = [
   { id: 'inicio', label: 'Inicio', icon: House },
   { id: 'articulos', label: 'Artículos', icon: Package },
   { id: 'categorias', label: 'Categorías', icon: Layers3 },
-  { id: 'productos', label: 'Productos', icon: ShoppingBag },
+  { id: 'productos', label: 'Catálogo', icon: ShoppingBag },
   { id: 'ordenes', label: 'Órdenes', icon: ClipboardList },
 ]
 
