@@ -7,6 +7,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 
 public record OrdenRequest(
-    @NotEmpty List<@Valid DetalleOrdenRequest> detalles,
+    @NotEmpty(message = "La orden debe tener al menos un detalle") List<@Valid DetalleOrdenRequest> detalles,
     LocalDate fecha
 ) {}

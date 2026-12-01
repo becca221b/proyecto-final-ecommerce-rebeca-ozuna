@@ -3,7 +3,6 @@ package com.rebeca.articulo_api.controller;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,13 +31,30 @@ import jakarta.validation.Valid;
 @RestController 
 @RequestMapping ("/api/articulos")
 public class ArticuloController {
-    @Autowired 
-    private ArticuloService articuloService;
+    private final ArticuloService articuloService;
+
+    public ArticuloController(ArticuloService articuloService) {
+        this.articuloService = articuloService;
+    }
 
 
     @GetMapping
     public List<Articulo> getArticulos(){
         return articuloService.obtenerTodosLosArticulos();
+    }
+
+    @GetMapping("/ordenados")
+    public List<Articulo> obtenerOrdenadosPorPrecio(
+            @RequestParam(defaultValue = "asc") String orden) {
+        boolean ascendente = !orden.equalsIgnoreCase("desc");
+        return articuloService.obtenerArticulosOrdenadosPorPrecio(ascendente);
+    }
+
+    @GetMapping("/rango")
+    public List<Articulo> buscarPorRangoPrecios(
+            @RequestParam(required = false) Double min,
+            @RequestParam(required = false) Double max) {
+        return articuloService.buscarPorRangoPrecios(min, max);
     }
 
     @GetMapping("/{id}")

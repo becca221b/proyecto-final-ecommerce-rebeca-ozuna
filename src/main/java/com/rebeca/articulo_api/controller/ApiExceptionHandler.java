@@ -48,6 +48,20 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(409).body(exception.getMessage());
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiError> manejarArgumentoInvalido(
+            IllegalArgumentException exception,
+            HttpServletRequest request) {
+        ApiError error = new ApiError(
+            Instant.now(),
+            HttpStatus.BAD_REQUEST.value(),
+            HttpStatus.BAD_REQUEST.getReasonPhrase(),
+            exception.getMessage(),
+            request.getRequestURI()
+        );
+        return ResponseEntity.badRequest().body(error);
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<String> manejarConflictoDeIntegridad(DataIntegrityViolationException exception) {
         return ResponseEntity.status(409).body("No se puede completar la operación por una relación existente.");

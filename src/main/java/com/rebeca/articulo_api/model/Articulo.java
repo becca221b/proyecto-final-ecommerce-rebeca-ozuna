@@ -12,7 +12,7 @@ public class Articulo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String nombre;
-    private double precio;
+    private Double precio;
     private int cantidadStock;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -21,7 +21,7 @@ public class Articulo {
 
     public Articulo() {}
 
-    public Articulo(Long id, String nombre, double precio, Categoria categoria, int cantidadStock) {
+    public Articulo(Long id, String nombre, Double precio, Categoria categoria, int cantidadStock) {
         this.id = id;
         this.nombre = nombre;
         this.precio = precio;
@@ -38,13 +38,13 @@ public class Articulo {
         return nombre;
     }
 
-    public double getPrecio() {
+    public Double getPrecio() {
         return precio;
     }
 
     
-    public void cambiarPrecio(double nuevoPrecio) {
-        if (!Validaciones.validarPositivo(nuevoPrecio)) {
+    public void cambiarPrecio(Double nuevoPrecio) {
+        if (nuevoPrecio == null || !Validaciones.validarPositivo(nuevoPrecio)) {
             throw new IllegalArgumentException("El precio debe ser mayor a cero.");
         }
         this.precio = nuevoPrecio;

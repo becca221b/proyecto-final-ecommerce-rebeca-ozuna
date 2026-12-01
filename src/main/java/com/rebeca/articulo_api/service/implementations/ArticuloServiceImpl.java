@@ -4,11 +4,13 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.rebeca.articulo_api.model.Articulo;
 import com.rebeca.articulo_api.model.Categoria;
 import com.rebeca.articulo_api.repository.ArticuloRepository;
+import com.rebeca.articulo_api.repository.CategoriaRepository;
 import com.rebeca.articulo_api.service.ArticuloService;
 import com.rebeca.articulo_api.utils.exceptions.ArticuloNoEncontradoException;
 import com.rebeca.articulo_api.utils.exceptions.StockInsuficienteException;
@@ -18,15 +20,24 @@ import com.rebeca.articulo_api.utils.exceptions.StockInsuficienteException;
 public class ArticuloServiceImpl implements ArticuloService {
 
     private final ArticuloRepository articuloRepository;
+    private final CategoriaRepository categoriaRepository;
 
     @Autowired
-    public ArticuloServiceImpl(ArticuloRepository articuloRepository) {
+    public ArticuloServiceImpl(ArticuloRepository articuloRepository, CategoriaRepository categoriaRepository) {
         this.articuloRepository = articuloRepository;
+        this.categoriaRepository = categoriaRepository;
     }
     
     @Override
     public Articulo guardarArticulo(Articulo articulo) {
-        return articuloRepository.save(articulo);
+        Articulo nuevo = new Articulo(
+            articulo.getId(),
+            articulo.getNombre(),
+            articulo.getPrecio(),
+            resolverCategoria(articulo),
+            articulo.getCantidadStock()
+        );
+        return articuloRepository.save(nuevo);
     }
 
     @Override
@@ -41,13 +52,27 @@ public class ArticuloServiceImpl implements ArticuloService {
     }
 
     @Override
+    public List<Articulo> obtenerArticulosOrdenadosPorPrecio(boolean ascendente) {
+        Sort sort = ascendente ? Sort.by("precio").ascending() : Sort.by("precio").descending();
+        return articuloRepository.findAll(sort);
+    }
+
+    @Override
+    public List<Articulo> buscarPorRangoPrecios(Double min, Double max) {
+        if (min != null && max != null && min > max) {
+            throw new IllegalArgumentException("El precio mínimo no puede ser mayor que el precio máximo.");
+        }
+        return articuloRepository.findByPrecioRange(min, max);
+    }
+
+    @Override
     public Articulo actualizarArticulo(Long id, Articulo articulo) {
         obtenerArticuloPorId(id);
         Articulo actualizado = new Articulo(
             id,
             articulo.getNombre(),
             articulo.getPrecio(),
-            articulo.getCategoria(),
+            resolverCategoria(articulo),
             articulo.getCantidadStock()
         );
         return articuloRepository.save(actualizado);
@@ -80,7 +105,7 @@ public class ArticuloServiceImpl implements ArticuloService {
 
 
     @Override
-    public boolean cambiarPrecio(Long id, double nuevoPrecio) {
+    public boolean cambiarPrecio(Long id, Double nuevoPrecio) {
         Articulo articulo = obtenerArticuloPorId(id);
         articulo.cambiarPrecio(nuevoPrecio);
         articuloRepository.save(articulo);
@@ -101,6 +126,15 @@ public class ArticuloServiceImpl implements ArticuloService {
         articulo.restarStock(cantidad);
         articuloRepository.save(articulo);
         return true;
+    }
+
+    private Categoria resolverCategoria(Articulo articulo) {
+        Categoria categoria = articulo.getCategoria();
+        if (categoria == null || categoria.getId() == null) {
+            throw new IllegalArgumentException("La categoría es obligatoria.");
+        }
+        return categoriaRepository.findById(categoria.getId())
+            .orElseThrow(() -> new IllegalArgumentException("La categoría seleccionada no existe."));
     }
     
 }

@@ -46,7 +46,7 @@ public class DetalleOrden {
         this.cantidad = cantidad;
     }
 
-    // Ver en qué capa va este método
+   
     public double calcularSubtotal() {
         return articulo.getPrecio() * cantidad;
     }
